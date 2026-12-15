@@ -1,85 +1,130 @@
-Analyzed interior.js:L1-800
-Ran list workspace files
-Analyzed interior.js:L801-872
-Analyzed README.md:L1-35
-Analyzed app.js:L1-120
-Analyzed details.js:L1-120
+# Briefing & Naskah Video Demo — KOMIKVERSE (`Video_Demo.mp4`)
 
-File [interior.js](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/interior.js) adalah modul Three.js yang membangun **seluruh ruang pamer di dalam Rumah Betang** (struktur dinding, plafon, pintu, lampu, perabot & koleksi prosedural, penempatan aset GLB) sekaligus **penataan vegetasi halaman**.
+**Mata Kuliah:** Pemrograman Berbasis Kerangka Kerja (PBKK)  
+**Dosen Pengampu:** Fajar Baskoro, S.Kom., M.T.  
+**Judul Proyek:** KOMIKVERSE — Sistem Informasi Perpustakaan Komik Berbasis CodeIgniter 4  
+**Pembagian Presenter:**
+1. **Muhammad Rivaldi Sholihin** — `5025241188` → **Katalog Publik, Alur Anggota, & Alur Petugas**
+2. **Rafael Mulia Wiratama Simarmata** — `5025241196` → **Panel Admin (Dashboard, CRUD Komik/Genre/Anggota, & Monitoring Peminjaman)**
 
-Berikut penjelasan bagian demi bagiannya:
-
----
-
-### 1. Konstanta & Denah 8 Ruang Pamer ([baris 1–24](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/interior.js#L1-L24))
-* Mengimpor `three` serta helper arsitektur dari [details.js](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/details.js) (`fitLamp`, `sealHouse`, `porchWindow`).
-* Menyimpan dimensi acuan bangunan: tinggi lantai panggung (`floor = 4.329`), posisi Z dinding serambi (`roomWallZ = -2.58`), lebar & tinggi pintu (`doorWidth`, `doorHeight`).
-* `edges` membagi bentang rumah (dari `x = -33` hingga `33`) menjadi **8 ruangan** dalam array `rooms` (`bilik`, `weave`, `rattan`, `parung`, `craft`, `music`, `pottery`, `kitchen`).
-* Setiap ruangan otomatis dihitung batas kiri–kanan, titik tengah `x`, nomor urut (`01`–`08`), posisi pintu (`door`, khusus `bilik` & `parung` digeser agar muat jendela serambi), serta koordinat `camera` dan `target` untuk tur virtual.
+**Target Output:** `05_VIDEO_DEMO/Video_Demo.mp4` | **Durasi Ideal:** ~7 menit 30 detik (rentang aman 5–10 menit) | **Resolusi:** 1080p (1920×1080)
 
 ---
 
-### 2. Data Koleksi, Offset, & Narasi ([baris 26–98](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/interior.js#L26-L98))
-* `offsets`: tabel pergeseran `(dx, dz)` untuk menggeser posisi model 3D sekaligus titik fokus kameranya agar tetap sinkron.
-* `objectNotes`: katalog 37 koleksi berisi `[judul, deskripsi, koordinatTarget, urlReferensi, nadaGongOpsional]`. Loop di [baris 85–88](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/interior.js#L85-L88) langsung menambahkan `offsets` ke koordinat target tersebut.
-* `roomNotes`: ringkasan panduan yang ditampilkan di panel untuk tiap ruangan.
+## 1. Checklist Persiapan Sebelum Rekam (5 Menit Sebelum Take)
+
+- [ ] **MySQL aktif** (XAMPP/Laragon menyala) dan database `komikverse_db` sudah terisi 39 komik + 10 genre.
+- [ ] **Server CI4 menyala:** jalankan `php spark serve` di folder `01_SOURCE_CODE/aplikasi-web/` → pastikan `http://localhost:8080` terbuka normal.
+- [ ] **Browser rapi:** gunakan Chrome zoom **100%**, sembunyikan bookmarks bar (`Ctrl + Shift + B`), dan tutup tab lain.
+- [ ] **Siapkan 1 gambar cover** (dari folder `image/`) jika Rafael ingin mendemokan upload cover di form *Tambah Komik*.
+- [ ] **Pastikan belum ada pengajuan menggantung** untuk komik yang akan dipakai demo (misal *The Omega Book*) agar tidak terkena validasi *"pengajuan ganda"*.
+- [ ] **Cek audio mikrofon** Rivaldi & Rafael (tes rekam 10 detik untuk pastikan volume seimbang).
+
+### Akun Demo (Password semua: `password123`)
+| Peran | Email | Password | Pembicara |
+| :--- | :--- | :--- | :--- |
+| **Anggota** | `raka@komikverse.id` | `password123` | Rivaldi |
+| **Admin** | `admin@komikverse.id` | `password123` | Rafael |
+| **Petugas** | `petugas@komikverse.id` | `password123` | Rivaldi |
+
+> **Tips Transisi Mulus:** Karena alurnya berurutan (**Anggota → Admin → Petugas**), cukup *Logout → Login* cepat, atau buka 2 jendela browser (Chrome biasa untuk Rivaldi, Incognito untuk Admin Rafael) jika direkam dalam 1 layar bersama.
 
 ---
 
-### 3. Palet Material & Utilitas Penempatan ([baris 101–138](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/interior.js#L101-L138))
-* `colors` & `applyPalette(material)`: menyeragamkan `color`, `roughness`, dan `metalness` material bawaan model Blender/GLB berdasarkan `material.name`.
-* `place(root, x, y, z, scale, rotation, flip)`: menskalakan dan memutar model (opsi `flip` membalik 180° sumbu Z karena sebagian aset Blender menghadap `-Y`), lalu menghitung *bounding box* (`THREE.Box3`) agar alas model (`bounds.min.y`) menapak tepat di ketinggian `y`.
+## 2. Pembagian Segmen & Timecode (~7 Menit 30 Detik)
+
+| Segmen | Waktu | Pembicara | Fokus Demo |
+| :--- | :---: | :--- | :--- |
+| **1. Pembukaan & Konsep** | 00:00 – 00:45 | **Rivaldi & Rafael** | Salam, perkenalan anggota & NRP, gambaran umum KOMIKVERSE |
+| **2. Katalog Publik & UI Interaktif** | 00:45 – 02:10 | **Rivaldi** | Panel kiri auto-expand, Hot Comics, filter cepat, Komik Acak, Grid/List |
+| **3. Alur Anggota (Pengajuan Mandiri)** | 02:10 – 03:15 | **Rivaldi** | Login Anggota, ajukan pinjam di detail komik, cek Riwayat status `menunggu` |
+| **4. Panel Admin Lengkap** | 03:15 – 05:15 | **Rafael** | Dashboard Dual Chart, CRUD Komik (+Toggle Hot & +Genre Baru), Genre, Data Anggota, & bukti Admin diblokir verifikasi |
+| **5. Alur Petugas (Verifikasi, Kembali & Laporan)** | 05:15 – 07:00 | **Rivaldi** | Login Petugas, klik Setujui/Tolak, stok berkurang otomatis, pengembalian + denda, filter & cetak Laporan |
+| **6. Penutup** | 07:00 – 07:30 | **Rivaldi & Rafael** | Ringkasan keunggulan sistem & salam penutup |
 
 ---
 
-### 4. Pembangunan Interior — `buildInterior(props, register, house)` ([baris 140–805](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/interior.js#L140-L805))
+## 3. Cue-by-Cue Briefing (Aksi Layar + Naskah Bicara)
 
-Fungsi ini mengembalikan `{ root, solid, upperPanels, roomStates }`:
-* `root`: grup utama `Interior_Betang`.
-* `solid`: daftar mesh padat untuk deteksi tabrakan (*collision*) saat mode jalan kaki.
-* `upperPanels`: bagian plafon, balok, dan rangka lampu yang disembunyikan saat fitur **Buka atap** aktif.
-* `roomStates`: `Map` status pintu (buka/tutup) dan lampu (nyala/mati) tiap ruang.
-
-Isi utamanya dibagi menjadi 4 tahap:
-
-1. **Material & Helper Pembuat Objek ([baris 146–265](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/interior.js#L146-L265))**
-   * Mendefinisikan palet material PBR (`MeshStandardMaterial`) seperti kayu dinding, kayu ulin, 4 warna papan lantai, kuningan, rotan, kain tenun, dan tanah liat.
-   * `box` / `slab`: membuat balok 3D dengan bayangan aktif.
-   * `artwork`: menggambar grafis 2D pada `<canvas>` HTML5 lalu mengubahnya menjadi `CanvasTexture` untuk `plaque` (papan nama ruang/koleksi), `display` (pedestal pameran), dan `fabric` (motif belah ketupat kain tenun).
-   * `strut`: membuat batang miring antara 2 titik 3D memakai `quaternion`.
-   * `prop` & `moveExhibit`: membungkus koleksi dalam grup, menerapkan `offsets`, dan mendaftarkannya lewat callback `register` agar bisa diklik (*raycasting*).
-   * `wall`: membuat dinding papan kayu beserta garis sambungan vertikalnya.
-
-2. **Struktur Ruangan, Plafon, Pintu, & Lampu ([baris 267–406](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/interior.js#L267-L406))**
-   * Memanggil `sealHouse(...)` untuk menutup celah struktur luar, lalu memasang papan plafon utuh dan balok rangka (`ceilingFrame`).
-   * Di dalam loop `rooms`, membangun dinding depan, jendela serambi (`porchWindow` khusus `bilik` & `parung`), sekat partisi antar-ruang, dan 15 papan lantai per ruang.
-   * Membuat pintu interaktif bertumpu pada grup engsel (`pivot`), lengkap dengan kusen, pegangan kuningan, dan 2 plakat nama (depan pintu & sisi dalam).
-   * Memasang lampu gantung rotan (`fitLamp`) + `PointLight` yang bayangannya di-cache (`shadow.autoUpdate = false`) agar ringan dan cahayanya tidak bocor ke kolong rumah.
-
-3. **Pembuatan Koleksi & Perabot Prosedural ([baris 408–735](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/interior.js#L408-L735))**
-   * Menggunakan helper bentuk khusus:
-     * `turned`: `LatheGeometry` untuk benda hasil putaran (guci balanga, tempayan, mangkuk, cangkir, periuk, gulungan tikar).
-     * `pillow`: `SphereGeometry` yang dipipihkan.
-     * `rug`: `BufferGeometry` kustom dengan *vertex colors* untuk menggambar tekstur anyaman dan bingkai tikar dalam satu mesh.
-   * Menyusun puluhan benda pameran secara prosedural: dipan, peti, lemari, meja jamuan, bakul gantung, tungku & periuk, bingkai tenun (`loom`), 3 kain tenun (`textiles`), gulungan benang (`yarn`), peraga anyaman (`weaving`), maket Rumah Betang (`miniature`), tiang `jihi`, tangga `hejan`, rangka atap `truss`, tahap pembentukan gerabah (`profiles`), hingga guci balanga (`jar`).
-   * Khusus `seatSet` ([baris 462–468](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/interior.js#L462-L468)), memindahkan `Kursi001` dan `Meja` bawaan model `house` tanpa merusak transformasinya.
-
-4. **Penempatan & Penyesuaian Model GLB Eksternal ([baris 737–804](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/interior.js#L737-L804))**
-   * Menerima 6 model GLB dari `props`: rak gong (`rack`), gong tunggal (`single`), gong kotak (`gongBox`), bangku panjang (`bench`), meja persiapan (`prep`), dan meja gong (`small`).
-   * Menyesuaikan ketinggian vertex kaki meja `prep` (`Cube040/041/042/045`) secara langsung dengan `mapLinear` ([baris 748–763](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/interior.js#L748-L763)).
-   * Menambahkan palang atas dan tali gantung untuk 3 gong pada `rack` ([baris 770–791](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/interior.js#L770-L791)), mengatur `shadowSide = THREE.BackSide` pada `small` untuk mencegah artefak bayangan, dan meletakkan `single` tepat di atas permukaan meja gong (`tableTop + 0.005`).
+### Segmen 1 — Pembukaan & Konsep (00:00 – 00:45)
+- **Tampilan Layar:** `http://localhost:8080/katalog`.
+- **Naskah — Rivaldi:**
+  > "Assalamualaikum warahmatullahi wabarakatuh / Selamat malam Pak Fajar Baskoro dan teman-teman. Kami dari kelompok Final Project mata kuliah **Pemrograman Berbasis Kerangka Kerja**. Saya **Muhammad Rivaldi Sholihin**, NRP **5025241188**..."
+- **Naskah — Rafael:**
+  > "...dan saya **Rafael Mulia Wiratama Simarmata**, NRP **5025241196**."
+- **Naskah — Rivaldi:**
+  > "Pada video ini kami mendemokan aplikasi **KOMIKVERSE**, Sistem Informasi Perpustakaan Komik berbasis **CodeIgniter 4**, **Bootstrap 5**, **Chart.js**, dan **MySQL** dengan 6 tabel relasional. Aplikasi ini memisahkan tiga peran secara tegas: **Anggota**, **Admin**, dan **Petugas**. Pertama, saya akan menjelaskan halaman publik dan alur **Anggota**."
 
 ---
 
-### 5. Penataan Vegetasi Halaman — `plantYard(house, trees)` ([baris 808–872](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/interior.js#L808-L872))
-* Fungsi `anchor(group, x, z)` menyelaraskan dasar pohon/pisang agar menancap ke tanah (`y = -0.12`) dengan mengonversi pergeseran dari ruang dunia ke ruang lokal parent-nya.
-* Menempatkan 3 rumpun pisang (`Pisang_A`, `Pisang_A001`, `Pisang_B`) dan menduplikasi grup `trees` (`Pohon_A/B/C`) ke 6 lokasi sekitar bangunan.
-* Membuat 3 pohon **Sawit** secara prosedural: batang silinder + 20 pelepah melengkung berbentuk parabola dari segitiga `BufferGeometry` dengan gradasi warna daun (*vertex colors*).
+### Segmen 2 — Katalog Publik & Panel Kiri Auto-Expand (00:45 – 02:10)
+- **Pembicara:** **Rivaldi**
+- **Aksi Layar:**
+  1. Arahkan mouse ke **panel kiri** agar melebar otomatis (`68px` → `264px`), tunjukkan tombol **Pin** lalu lepas.
+  2. Tunjukkan carousel **Hot Comics** → klik panah **`>`** dan **`<`**.
+  3. Uji filter cepat: klik **Hot Only**, **Stok Tersedia**, pilih 1 genre dari panel kiri (mis. **Marvel Comics**), lalu **Reset Filter**.
+  4. Klik tombol switch **Grid / List** (tunjukkan mode List dengan sinopsis) lalu kembali ke Grid.
+  5. Klik **Acak / Komik Acak** (`/katalog/random`) untuk membuka detail komik acak.
+- **Talking Points (Rivaldi):**
+  > "Di halaman katalog publik, tersedia 39 koleksi komik ber-cover asli dari 10 kategori genre. Di sisi kiri terdapat panel navigasi bergaya Chrome yang otomatis melebar saat kursor diarahkan dan dapat di-pin. Di bagian atas ada carousel **Hot Comics**, dilengkapi pencarian, filter cepat (*Hot Only*, *Stok Tersedia*, *Rilis 2026*), **Komik Acak**, serta switch tampilan **Grid dan List**."
 
 ---
 
-### Hubungan dengan File Utama Lainnya
-* [app.js](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/app.js) — mengatur *scene* Three.js, kamera (`OrbitControls` & mode jalan WASD), pemuatan model GLB, interaksi klik, suara gong, dan memanggil `buildInterior` serta `plantYard` dari `interior.js`.
-* [details.js](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/details.js) — membuat detail arsitektur berpoligon halus (lampu rotan, jendela serambi/papan ulin, penutup celah rumah, serta dekorasi halaman).
+### Segmen 3 — Alur Anggota: Ajukan Peminjaman Mandiri (02:10 – 03:15)
+- **Pembicara:** **Rivaldi**
+- **Aksi Layar:**
+  1. Klik **Masuk** → login sebagai **Anggota** (`raka@komikverse.id` / `password123`).
+  2. Tunjukkan sekilas Dashboard Anggota (hanya menampilkan menu milik anggota).
+  3. Klik **Katalog Publik** → buka detail komik **The Omega Book** (sorot angka **Stok Tersedia**, misal `4 / 5`).
+  4. Isi kotak **Ajukan Peminjaman Komik**: pilih durasi `7 Hari`, isi catatan misal *"Ambil komik siang ini di meja layanan"*, klik **Ajukan Peminjaman**.
+  5. Masuk ke **Riwayat Pinjam Saya** → tunjukkan status **`Menunggu Verifikasi`**, tombol **Batalkan**, dan jelaskan stok **belum berkurang**.
+- **Talking Points & Handoff ke Rafael (Rivaldi):**
+  > "Saat login sebagai **Anggota**, pengguna dapat langsung mengajukan peminjaman dari halaman detail komik dengan memilih durasi dan catatan opsional. Pengajuan tercatat berstatus **Menunggu Verifikasi** di Riwayat Pinjam dan stok belum berkurang sebelum diverifikasi. Sistem juga otomatis mencegah pengajuan ganda pada komik yang sama. Sekarang kita lihat sisi **Admin** yang akan dijelaskan oleh Rafael, termasuk apakah Admin bisa memverifikasi pengajuan ini."
 
-Kalau kamu mau dijelaskan lebih dalam bagian tertentu (misalnya logika interaksi di [app.js](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/app.js), pembuatan geometri di [details.js](file:///c:/Users/rival/OneDrive/Documents/GrafKom/Museum-Betang-Tradisional-V2/Betang-V2/details.js), atau skrip build/uji), bilang saja!
+---
+
+### Segmen 4 — Panel Admin Lengkap (03:15 – 05:15)
+- **Pembicara:** **Rafael** *(khusus bagian Admin)*
+- **Aksi Layar:**
+  1. Logout → Login sebagai **Admin** (`admin@komikverse.id` / `password123`).
+  2. **Dashboard Admin:** tunjukkan Quick Actions, 4 kartu KPI (termasuk jumlah komik, eksemplar siap, anggota aktif, & indikator antrean verifikasi), **2 grafik Chart.js** (Bar distribusi genre & Doughnut status transaksi), **Hot Comics Unggulan**, dan **Pantauan Stok Terendah**.
+  3. **CRUD Data Komik:** buka menu **Data Komik** → klik tombol toggle **Hot** 1-klik di salah satu komik → klik **+ Tambah Komik** → tunjukkan validasi form, upload cover, dan dropdown Genre yang punya opsi **`+ Tambah Genre Baru...`** (klik agar kolom input genre baru muncul dinamis).
+  4. **Data Genre & Data Anggota:** buka **Genre Komik** sebentar, lalu buka **Data Anggota** — tekankan bahwa pengelolaan **Data Anggota khusus untuk peran Admin** (tidak dapat diakses Petugas maupun Anggota).
+  5. **Monitoring Peminjaman (Bukti Admin Tidak Bisa Verifikasi):** buka menu **Peminjaman** → klik tab **`Menunggu Verifikasi`** → arahkan kursor ke kolom Aksi yang hanya menampilkan tombol **Detail** dan label **`Khusus Petugas`** (tanpa tombol Setujui/Tolak).
+- **Talking Points & Handoff ke Rivaldi (Rafael):**
+  > "Terima kasih Rivaldi. Sekarang saya akan mendemokan seluruh fitur pada peran **Admin**. Pertama di **Dashboard Admin**, tersedia Quick Actions, 4 kartu KPI, dua grafik analitik menggunakan Chart.js—yakni distribusi koleksi per genre dan status transaksi—serta galeri Hot Comics Unggulan dan Pantauan Stok Terendah.  
+  > Di menu **Data Komik**, Admin dapat mengelola koleksi secara penuh, mengaktifkan status **Hot** dengan satu klik, mengunggah cover, serta menambahkan genre baru secara dinamis langsung melalui opsi **+ Tambah Genre Baru** di form komik. Selain itu, menu **Data Anggota** juga dikunci khusus untuk peran Admin melalui `RoleFilter`.  
+  > Namun jika kita buka menu **Peminjaman** pada tab **Menunggu Verifikasi**, bisa dilihat bahwa Admin hanya bersifat monitoring—tidak tersedia tombol Setujui maupun Tolak, melainkan label **Khusus Petugas**. Proteksi ini kami terapkan di level route filter maupun controller. Selanjutnya untuk verifikasi pengajuan, pengembalian, dan laporan pada peran **Petugas** akan dilanjutkan oleh Rivaldi."
+
+---
+
+### Segmen 5 — Alur Petugas: Verifikasi, Pengembalian & Laporan (05:15 – 07:00)
+- **Pembicara:** **Rivaldi** *(bagian Petugas)*
+- **Aksi Layar:**
+  1. Logout → Login sebagai **Petugas** (`petugas@komikverse.id` / `password123`).
+  2. Tunjukkan di panel kiri bahwa menu **Data Anggota tidak ada** di akun Petugas (hanya operasional sirkulasi & koleksi).
+  3. Buka menu **Peminjaman** → klik tab **`Menunggu Verifikasi`** (tunjukkan badge merah jumlah antrean).
+  4. Klik **`✓ Setujui`** pada pengajuan milik Raka Pratama → tunjukkan status berubah menjadi **`Dipinjam`**, kolom Petugas terisi *Petugas Perpustakaan*, dan stok komik otomatis berkurang 1. *(Tunjuk juga tombol **`× Tolak`** untuk menjelaskan petugas bisa menolak dengan alasan tanpa mengurangi stok.)*
+  5. Klik **Detail** pada transaksi berstatus **`Dipinjam`** atau **`Terlambat`** (mis. `PJM-2026-003`) → klik **Proses Pengembalian** → tunjukkan status menjadi **`Dikembalikan`**, stok pulih kembali, dan denda Rp 2.000/hari terhitung otomatis bila terlambat.
+  6. Buka menu **Laporan** → filter rentang tanggal & status (5 status) → klik tombol **Cetak** untuk memperlihatkan preview siap cetak.
+- **Talking Points (Rivaldi):**
+  > "Terima kasih Rafael. Sekarang saya masuk menggunakan akun **Petugas Perpustakaan**. Bisa dilihat pada menu samping, Petugas tidak memiliki menu Data Anggota, namun di menu **Peminjaman** terdapat badge merah untuk antrean **Menunggu Verifikasi** beserta tombol **`Setujui`** dan **`Tolak`**.  
+  > Ketika Petugas mengklik **Setujui**, sistem otomatis mengecek ulang ketersediaan stok, mencatat identitas petugas verifikator, mengubah status menjadi **Dipinjam**, dan mengurangi stok tersedia sebanyak 1 eksemplar. Jika ada pengajuan yang tidak sesuai, Petugas juga bisa mengklik **Tolak** dengan mencantumkan alasan tanpa mengubah stok.  
+  > Selanjutnya untuk proses **Pengembalian**, saat komik dikembalikan, sistem otomatis memulihkan stok dan menghitung denda Rp 2.000 per hari jika melewati jatuh tempo. Terakhir di menu **Laporan**, transaksi dapat difilter berdasarkan periode tanggal dan kelima status transaksi, lalu langsung dicetak."
+
+---
+
+### Segmen 6 — Penutup (07:00 – 07:30)
+- **Tampilan Layar:** Kembali ke Dashboard atau Katalog Publik.
+- **Naskah — Rafael:**
+  > "Demikian demonstrasi aplikasi **KOMIKVERSE** berbasis CodeIgniter 4, yang telah menerapkan arsitektur MVC, proteksi autentikasi serta `RoleFilter` 3 peran, CRUD lengkap, dan pelaporan otomatis."
+- **Naskah — Rivaldi:**
+  > "Terima kasih kepada Bapak Fajar Baskoro atas bimbingannya selama mata kuliah Pemrograman Berbasis Kerangka Kerja. Mohon maaf apabila ada kekurangan. Wassalamualaikum warahmatullahi wabarakatuh."
+
+---
+
+## 4. Tips Cepat Saat Take Video
+1. **Handoff sangat rapi:** Alur **Rivaldi (Anggota ajukan)** → **Rafael (Admin cek, ternyata diblokir/khusus Petugas)** → **Rivaldi (Petugas langsung setujui)** membentuk satu cerita utuh tanpa memotong alur transaksi.
+2. **Tahan kursor 1–2 detik** di bagian panel kiri *auto-expand*, label **`Khusus Petugas`** di layar Admin, dan tombol **`✓ Setujui` / `× Tolak`** di layar Petugas agar poin pemisahan hak akses terlihat sangat jelas.
+3. **Jika salah bicara**, diam 2 detik lalu ulangi kalimat segmen tersebut agar mudah dipotong saat editing.
+4. Simpan hasil rekaman akhir di `05_VIDEO_DEMO/Video_Demo.mp4`.
