@@ -1,130 +1,196 @@
-# Briefing & Naskah Video Demo — KOMIKVERSE (`Video_Demo.mp4`)
+# Penjelasan Logika Kode `lmis.py`
 
-**Mata Kuliah:** Pemrograman Berbasis Kerangka Kerja (PBKK)  
-**Dosen Pengampu:** Fajar Baskoro, S.Kom., M.T.  
-**Judul Proyek:** KOMIKVERSE — Sistem Informasi Perpustakaan Komik Berbasis CodeIgniter 4  
-**Pembagian Presenter:**
-1. **Muhammad Rivaldi Sholihin** — `5025241188` → **Katalog Publik, Alur Anggota, & Alur Petugas**
-2. **Rafael Mulia Wiratama Simarmata** — `5025241196` → **Panel Admin (Dashboard, CRUD Komik/Genre/Anggota, & Monitoring Peminjaman)**
-
-**Target Output:** `05_VIDEO_DEMO/Video_Demo.mp4` | **Durasi Ideal:** ~7 menit 30 detik (rentang aman 5–10 menit) | **Resolusi:** 1080p (1920×1080)
+Dokumen ini menjelaskan secara rinci **alur dan logika program** di dalam `lmis.py` untuk menyelesaikan permasalahan **Largest Monotonically Increasing Subsequence (LMIS)** (Tugas Praktikum 1 Teori Graph — `TG 02 Tree.pptx` Slide 3 & Slide 17).
 
 ---
 
-## 1. Checklist Persiapan Sebelum Rekam (5 Menit Sebelum Take)
+## Gambaran Besar Alur Program
 
-- [ ] **MySQL aktif** (XAMPP/Laragon menyala) dan database `komikverse_db` sudah terisi 39 komik + 10 genre.
-- [ ] **Server CI4 menyala:** jalankan `php spark serve` di folder `01_SOURCE_CODE/aplikasi-web/` → pastikan `http://localhost:8080` terbuka normal.
-- [ ] **Browser rapi:** gunakan Chrome zoom **100%**, sembunyikan bookmarks bar (`Ctrl + Shift + B`), dan tutup tab lain.
-- [ ] **Siapkan 1 gambar cover** (dari folder `image/`) jika Rafael ingin mendemokan upload cover di form *Tambah Komik*.
-- [ ] **Pastikan belum ada pengajuan menggantung** untuk komik yang akan dipakai demo (misal *The Omega Book*) agar tidak terkena validasi *"pengajuan ganda"*.
-- [ ] **Cek audio mikrofon** Rivaldi & Rafael (tes rekam 10 detik untuk pastikan volume seimbang).
+Saat `lmis.py` dijalankan, alur eksekusinya mengikuti urutan berikut:
 
-### Akun Demo (Password semua: `password123`)
-| Peran | Email | Password | Pembicara |
-| :--- | :--- | :--- | :--- |
-| **Anggota** | `raka@komikverse.id` | `password123` | Rivaldi |
-| **Admin** | `admin@komikverse.id` | `password123` | Rafael |
-| **Petugas** | `petugas@komikverse.id` | `password123` | Rivaldi |
-
-> **Tips Transisi Mulus:** Karena alurnya berurutan (**Anggota → Admin → Petugas**), cukup *Logout → Login* cepat, atau buka 2 jendela browser (Chrome biasa untuk Rivaldi, Incognito untuk Admin Rafael) jika direkam dalam 1 layar bersama.
-
----
-
-## 2. Pembagian Segmen & Timecode (~7 Menit 30 Detik)
-
-| Segmen | Waktu | Pembicara | Fokus Demo |
-| :--- | :---: | :--- | :--- |
-| **1. Pembukaan & Konsep** | 00:00 – 00:45 | **Rivaldi & Rafael** | Salam, perkenalan anggota & NRP, gambaran umum KOMIKVERSE |
-| **2. Katalog Publik & UI Interaktif** | 00:45 – 02:10 | **Rivaldi** | Panel kiri auto-expand, Hot Comics, filter cepat, Komik Acak, Grid/List |
-| **3. Alur Anggota (Pengajuan Mandiri)** | 02:10 – 03:15 | **Rivaldi** | Login Anggota, ajukan pinjam di detail komik, cek Riwayat status `menunggu` |
-| **4. Panel Admin Lengkap** | 03:15 – 05:15 | **Rafael** | Dashboard Dual Chart, CRUD Komik (+Toggle Hot & +Genre Baru), Genre, Data Anggota, & bukti Admin diblokir verifikasi |
-| **5. Alur Petugas (Verifikasi, Kembali & Laporan)** | 05:15 – 07:00 | **Rivaldi** | Login Petugas, klik Setujui/Tolak, stok berkurang otomatis, pengembalian + denda, filter & cetak Laporan |
-| **6. Penutup** | 07:00 – 07:30 | **Rivaldi & Rafael** | Ringkasan keunggulan sistem & salam penutup |
+```text
+Input (CLI / Menu Interaktif / File / Acak)
+        │
+        ▼
+  parse_sequence()           ──► Mengubah teks menjadi list angka [int/float]
+        │
+        ▼
+  print_full_report()        ──► Menjalankan 3 algoritma sekaligus pada input yang sama:
+        ├── 1. build_lmis_tree()      (Pendekatan Tree + DFS — O(2^n))
+        ├── 2. solve_dp()             (Dynamic Programming — O(n^2))
+        └── 3. solve_binary_search()  (Patience Sorting + Binary Search — O(n log n))
+        │
+        ▼
+  render_ascii_tree() + Output Terminal / Ekspor JSON
+```
 
 ---
 
-## 3. Cue-by-Cue Briefing (Aksi Layar + Naskah Bicara)
+## 1. Konfigurasi Mode & Struktur Data (Baris 27–86)
 
-### Segmen 1 — Pembukaan & Konsep (00:00 – 00:45)
-- **Tampilan Layar:** `http://localhost:8080/katalog`.
-- **Naskah — Rivaldi:**
-  > "Assalamualaikum warahmatullahi wabarakatuh / Selamat malam Pak Fajar Baskoro dan teman-teman. Kami dari kelompok Final Project mata kuliah **Pemrograman Berbasis Kerangka Kerja**. Saya **Muhammad Rivaldi Sholihin**, NRP **5025241188**..."
-- **Naskah — Rafael:**
-  > "...dan saya **Rafael Mulia Wiratama Simarmata**, NRP **5025241196**."
-- **Naskah — Rivaldi:**
-  > "Pada video ini kami mendemokan aplikasi **KOMIKVERSE**, Sistem Informasi Perpustakaan Komik berbasis **CodeIgniter 4**, **Bootstrap 5**, **Chart.js**, dan **MySQL** dengan 6 tabel relasional. Aplikasi ini memisahkan tiga peran secara tegas: **Anggota**, **Admin**, dan **Petugas**. Pertama, saya akan menjelaskan halaman publik dan alur **Anggota**."
+### 1.1 Abstraksi Relasi Monotonik (`MODE_CONFIG`, baris 31–36)
+Agar satu algoritma dapat menangani 4 jenis urutan tanpa menduplikasi kode, operator pembanding disimpan sebagai fungsi *lambda* di dalam dictionary:
 
----
+```python
+MODE_CONFIG = {
+    "strict-inc": ("Strictly Increasing (a < b)", lambda a, b: a < b),
+    "non-dec":    ("Non-Decreasing (a <= b)",     lambda a, b: a <= b),
+    "strict-dec": ("Strictly Decreasing (a > b)", lambda a, b: a > b),
+    "non-inc":    ("Non-Increasing (a >= b)",     lambda a, b: a >= b),
+}
+```
 
-### Segmen 2 — Katalog Publik & Panel Kiri Auto-Expand (00:45 – 02:10)
-- **Pembicara:** **Rivaldi**
-- **Aksi Layar:**
-  1. Arahkan mouse ke **panel kiri** agar melebar otomatis (`68px` → `264px`), tunjukkan tombol **Pin** lalu lepas.
-  2. Tunjukkan carousel **Hot Comics** → klik panah **`>`** dan **`<`**.
-  3. Uji filter cepat: klik **Hot Only**, **Stok Tersedia**, pilih 1 genre dari panel kiri (mis. **Marvel Comics**), lalu **Reset Filter**.
-  4. Klik tombol switch **Grid / List** (tunjukkan mode List dengan sinopsis) lalu kembali ke Grid.
-  5. Klik **Acak / Komik Acak** (`/katalog/random`) untuk membuka detail komik acak.
-- **Talking Points (Rivaldi):**
-  > "Di halaman katalog publik, tersedia 39 koleksi komik ber-cover asli dari 10 kategori genre. Di sisi kiri terdapat panel navigasi bergaya Chrome yang otomatis melebar saat kursor diarahkan dan dapat di-pin. Di bagian atas ada carousel **Hot Comics**, dilengkapi pencarian, filter cepat (*Hot Only*, *Stok Tersedia*, *Rilis 2026*), **Komik Acak**, serta switch tampilan **Grid dan List**."
+Di dalam `build_lmis_tree` dan `solve_dp`, fungsi pembanding cukup diambil sekali dengan `comp = MODE_CONFIG[mode][1]`, lalu setiap pengecekan apakah elemen `b` boleh mengikuti `a` cukup memanggil `comp(a, b)`.
 
----
-
-### Segmen 3 — Alur Anggota: Ajukan Peminjaman Mandiri (02:10 – 03:15)
-- **Pembicara:** **Rivaldi**
-- **Aksi Layar:**
-  1. Klik **Masuk** → login sebagai **Anggota** (`raka@komikverse.id` / `password123`).
-  2. Tunjukkan sekilas Dashboard Anggota (hanya menampilkan menu milik anggota).
-  3. Klik **Katalog Publik** → buka detail komik **The Omega Book** (sorot angka **Stok Tersedia**, misal `4 / 5`).
-  4. Isi kotak **Ajukan Peminjaman Komik**: pilih durasi `7 Hari`, isi catatan misal *"Ambil komik siang ini di meja layanan"*, klik **Ajukan Peminjaman**.
-  5. Masuk ke **Riwayat Pinjam Saya** → tunjukkan status **`Menunggu Verifikasi`**, tombol **Batalkan**, dan jelaskan stok **belum berkurang**.
-- **Talking Points & Handoff ke Rafael (Rivaldi):**
-  > "Saat login sebagai **Anggota**, pengguna dapat langsung mengajukan peminjaman dari halaman detail komik dengan memilih durasi dan catatan opsional. Pengajuan tercatat berstatus **Menunggu Verifikasi** di Riwayat Pinjam dan stok belum berkurang sebelum diverifikasi. Sistem juga otomatis mencegah pengajuan ganda pada komik yang sama. Sekarang kita lihat sisi **Admin** yang akan dijelaskan oleh Rafael, termasuk apakah Admin bisa memverifikasi pengajuan ini."
+### 1.2 Representasi Simpul & Hasil (`@dataclass`, baris 39–86)
+- **`TreeNode` (baris 40–47):**
+  - `value`: nilai elemen (bernilai `None` khusus untuk *dummy root*).
+  - `index`: posisi asli elemen pada urutan input (`-1` untuk *dummy root*). Menyimpan indeks sangat penting agar nilai duplikat tetap bisa dibedakan posisinya.
+  - `depth`: level simpul dari *root* (`0` untuk *root*, `1` untuk elemen pertama, dst.).
+  - `children`: daftar anak simpul yang membentuk struktur *tree*.
+  - `on_optimal_path`: penanda `True/False` apakah simpul berada pada setidaknya satu jalur LMIS terpanjang.
+- **`TreeAnalysis`, `DPAnalysis`, `BinarySearchAnalysis`:** wadah hasil terstruktur agar setiap fungsi mengembalikan data yang rapi, mudah dicetak, dan mudah diuji di `test_lmis.py`.
 
 ---
 
-### Segmen 4 — Panel Admin Lengkap (03:15 – 05:15)
-- **Pembicara:** **Rafael** *(khusus bagian Admin)*
-- **Aksi Layar:**
-  1. Logout → Login sebagai **Admin** (`admin@komikverse.id` / `password123`).
-  2. **Dashboard Admin:** tunjukkan Quick Actions, 4 kartu KPI (termasuk jumlah komik, eksemplar siap, anggota aktif, & indikator antrean verifikasi), **2 grafik Chart.js** (Bar distribusi genre & Doughnut status transaksi), **Hot Comics Unggulan**, dan **Pantauan Stok Terendah**.
-  3. **CRUD Data Komik:** buka menu **Data Komik** → klik tombol toggle **Hot** 1-klik di salah satu komik → klik **+ Tambah Komik** → tunjukkan validasi form, upload cover, dan dropdown Genre yang punya opsi **`+ Tambah Genre Baru...`** (klik agar kolom input genre baru muncul dinamis).
-  4. **Data Genre & Data Anggota:** buka **Genre Komik** sebentar, lalu buka **Data Anggota** — tekankan bahwa pengelolaan **Data Anggota khusus untuk peran Admin** (tidak dapat diakses Petugas maupun Anggota).
-  5. **Monitoring Peminjaman (Bukti Admin Tidak Bisa Verifikasi):** buka menu **Peminjaman** → klik tab **`Menunggu Verifikasi`** → arahkan kursor ke kolom Aksi yang hanya menampilkan tombol **Detail** dan label **`Khusus Petugas`** (tanpa tombol Setujui/Tolak).
-- **Talking Points & Handoff ke Rivaldi (Rafael):**
-  > "Terima kasih Rivaldi. Sekarang saya akan mendemokan seluruh fitur pada peran **Admin**. Pertama di **Dashboard Admin**, tersedia Quick Actions, 4 kartu KPI, dua grafik analitik menggunakan Chart.js—yakni distribusi koleksi per genre dan status transaksi—serta galeri Hot Comics Unggulan dan Pantauan Stok Terendah.  
-  > Di menu **Data Komik**, Admin dapat mengelola koleksi secara penuh, mengaktifkan status **Hot** dengan satu klik, mengunggah cover, serta menambahkan genre baru secara dinamis langsung melalui opsi **+ Tambah Genre Baru** di form komik. Selain itu, menu **Data Anggota** juga dikunci khusus untuk peran Admin melalui `RoleFilter`.  
-  > Namun jika kita buka menu **Peminjaman** pada tab **Menunggu Verifikasi**, bisa dilihat bahwa Admin hanya bersifat monitoring—tidak tersedia tombol Setujui maupun Tolak, melainkan label **Khusus Petugas**. Proteksi ini kami terapkan di level route filter maupun controller. Selanjutnya untuk verifikasi pengajuan, pengembalian, dan laporan pada peran **Petugas** akan dilanjutkan oleh Rivaldi."
+## 2. Logika Parsing Input (`parse_sequence`, baris 95–109)
+
+1. Semua pemisah umum (`,`, `;`, `\n`, `\t`) diganti menjadi spasi tunggal, lalu dipecah dengan `.split(" ")` sambil membuang token kosong.
+2. Jika hasil token kosong, program langsung melempar `ValueError`.
+3. Setiap token dikonversi ke `float(tok)`. Jika gagal, dilempar `ValueError` yang menyebut token bermasalah.
+4. Jika `val.is_integer()` bernilai `True` (misal `4.0`), nilainya disimpan sebagai `int(val)` (`4`), sedangkan pecahan (misal `2.5`) tetap `float`. Tujuannya agar output bilangan bulat tetap bersih tanpa `.0`.
 
 ---
 
-### Segmen 5 — Alur Petugas: Verifikasi, Pengembalian & Laporan (05:15 – 07:00)
-- **Pembicara:** **Rivaldi** *(bagian Petugas)*
-- **Aksi Layar:**
-  1. Logout → Login sebagai **Petugas** (`petugas@komikverse.id` / `password123`).
-  2. Tunjukkan di panel kiri bahwa menu **Data Anggota tidak ada** di akun Petugas (hanya operasional sirkulasi & koleksi).
-  3. Buka menu **Peminjaman** → klik tab **`Menunggu Verifikasi`** (tunjukkan badge merah jumlah antrean).
-  4. Klik **`✓ Setujui`** pada pengajuan milik Raka Pratama → tunjukkan status berubah menjadi **`Dipinjam`**, kolom Petugas terisi *Petugas Perpustakaan*, dan stok komik otomatis berkurang 1. *(Tunjuk juga tombol **`× Tolak`** untuk menjelaskan petugas bisa menolak dengan alasan tanpa mengurangi stok.)*
-  5. Klik **Detail** pada transaksi berstatus **`Dipinjam`** atau **`Terlambat`** (mis. `PJM-2026-003`) → klik **Proses Pengembalian** → tunjukkan status menjadi **`Dikembalikan`**, stok pulih kembali, dan denda Rp 2.000/hari terhitung otomatis bila terlambat.
-  6. Buka menu **Laporan** → filter rentang tanggal & status (5 status) → klik tombol **Cetak** untuk memperlihatkan preview siap cetak.
-- **Talking Points (Rivaldi):**
-  > "Terima kasih Rafael. Sekarang saya masuk menggunakan akun **Petugas Perpustakaan**. Bisa dilihat pada menu samping, Petugas tidak memiliki menu Data Anggota, namun di menu **Peminjaman** terdapat badge merah untuk antrean **Menunggu Verifikasi** beserta tombol **`Setujui`** dan **`Tolak`**.  
-  > Ketika Petugas mengklik **Setujui**, sistem otomatis mengecek ulang ketersediaan stok, mencatat identitas petugas verifikator, mengubah status menjadi **Dipinjam**, dan mengurangi stok tersedia sebanyak 1 eksemplar. Jika ada pengajuan yang tidak sesuai, Petugas juga bisa mengklik **Tolak** dengan mencantumkan alasan tanpa mengubah stok.  
-  > Selanjutnya untuk proses **Pengembalian**, saat komik dikembalikan, sistem otomatis memulihkan stok dan menghitung denda Rp 2.000 per hari jika melewati jatuh tempo. Terakhir di menu **Laporan**, transaksi dapat difilter berdasarkan periode tanggal dan kelima status transaksi, lalu langsung dicetak."
+## 3. Logika Algoritma 1: Pendekatan Tree (`build_lmis_tree`, baris 112–238)
+
+Fungsi ini mengimplementasikan langsung konsep **TG 02 Slide 3** melalui **3 tahap penelusuran DFS** di atas pohon:
+
+### Tahap 1 — Konstruksi Pohon Rekursif (`expand`, baris 146–163)
+- Program membuat simpul akar kosong `root = TreeNode(value=None, index=-1, depth=0)` dan menghitung `node_count = 1`.
+- Saat `expand(node)` dipanggil:
+  1. `start = node.index + 1`: pencarian anak **selalu dimulai dari indeks setelah `node.index`**. Untuk *root* (`index = -1`), `start = 0` sehingga seluruh elemen `seq[0..n-1]` menjadi anak langsung di level 1.
+  2. Untuk tiap `j` dari `start` hingga `n - 1`, dicek kondisi:
+     ```python
+     if node.index == -1 or comp(node.value, seq[j]):
+     ```
+     - Jika simpul saat ini adalah *root*, semua elemen diterima.
+     - Jika bukan *root*, hanya elemen `seq[j]` yang memenuhi relasi monotonik terhadap `node.value` yang dijadikan anak.
+  3. **Pengaman Memori (`max_nodes`):** Sebelum membuat anak baru, `node_count` dinaikkan 1. Jika `node_count > max_nodes` (default `5000`), bendera `aborted = True` diset dan seluruh rekursi langsung berhenti agar input besar (misal 25 angka terurut naik dengan $2^{25}$ simpul) tidak membuat program *hang*.
+  4. Jika aman, dibuat `child = TreeNode(value=seq[j], index=j, depth=node.depth + 1)`, ditambahkan ke `node.children`, lalu langsung memanggil `expand(child)` secara rekursif.
+
+### Tahap 2 — Analisis Properti Tree (`analyze_stats`, baris 187–202)
+Melakukan DFS dari `root` untuk menghitung properti sesuai materi Teori Graph:
+- `max_depth`: kedalaman terbesar yang pernah ditemui (`height` pohon = panjang LMIS).
+- Jika `not node.children` (tidak punya anak): `leaf_count += 1` (*pendant vertex*).
+- Jika punya anak: `internal_count += 1` (*internal vertex*).
+- Jumlah sisi dihitung sebagai `edge_count = node_count - 1` sesuai **Teorema 2-2** ($e = v - 1$).
+
+### Tahap 3 — Penandaan Jalur Optimal & Pengumpulan Solusi (`mark_and_collect`, baris 207–226)
+Menggunakan pola **backtracking + post-order DFS** dengan penyangga `current_path`:
+1. **Saat masuk ke simpul** (selain *root*): `(node.index, node.value)` ditambahkan ke `current_path`.
+2. **Kasus dasar (simpul adalah daun / `not node.children`):**
+   - Jika `node.depth == max_depth` (dan `max_depth > 0`), berarti jalur dari *root* sampai daun ini adalah **solusi LMIS optimal**.
+   - `is_opt = True`, lalu salinan `list(current_path)` disimpan ke `optimal_paths`.
+3. **Kasus rekursif (simpul internal):**
+   - Menelusuri semua `child`. Jika **minimal satu anak** mengembalikan `True`, maka simpul induk ini juga menjadi bagian dari jalur optimal (`is_opt = True`).
+4. **Saat keluar dari simpul:**
+   - Menyimpan `node.on_optimal_path = is_opt` (dipakai untuk memberi tanda `*` di ASCII tree).
+   - Memanggil `current_path.pop()` (*backtrack*) agar cabang berikutnya memulai dari prefix yang bersih.
+
+> **Contoh pada `[4, 1, 13, 7, 0, 2, 8, 11, 3]`:** `expand` membentuk 49 simpul (48 sisi), `analyze_stats` menemukan `max_depth = 4`, `internal = 20`, `leaf = 29`, dan `mark_and_collect` mengumpulkan 4 jalur: `4->7->8->11`, `1->7->8->11`, `1->2->8->11`, dan `0->2->8->11`.
 
 ---
 
-### Segmen 6 — Penutup (07:00 – 07:30)
-- **Tampilan Layar:** Kembali ke Dashboard atau Katalog Publik.
-- **Naskah — Rafael:**
-  > "Demikian demonstrasi aplikasi **KOMIKVERSE** berbasis CodeIgniter 4, yang telah menerapkan arsitektur MVC, proteksi autentikasi serta `RoleFilter` 3 peran, CRUD lengkap, dan pelaporan otomatis."
-- **Naskah — Rivaldi:**
-  > "Terima kasih kepada Bapak Fajar Baskoro atas bimbingannya selama mata kuliah Pemrograman Berbasis Kerangka Kerja. Mohon maaf apabila ada kekurangan. Wassalamualaikum warahmatullahi wabarakatuh."
+## 4. Logika Algoritma 2: Dynamic Programming (`solve_dp`, baris 241–344)
+
+Karena pohon pada `build_lmis_tree` membangun sub-pohon yang sama berulang kali, `solve_dp` menyelesaikannya dalam waktu **$O(n^2)$** melalui dua fase:
+
+### Fase 1 — Pengisian Tabel DP, Pendahulu, dan Jumlah Solusi (baris 268–290)
+Disiapkan tiga larik berukuran `n`:
+- `dp[i]`: panjang LMIS terpanjang yang **berakhir tepat di indeks `i`** (inisialisasi `1`, karena elemen tunggal saja sudah membentuk subsekuensi panjang 1).
+- `preds[i]`: daftar semua indeks `j < i` yang menghasilkan panjang terbaik menuju `i`.
+- `counts[i]`: **jumlah eksak** subsekuensi terpanjang yang berakhir di indeks `i`.
+
+Untuk setiap `i` dari `0` sampai `n - 1`:
+1. Loop dalam memeriksa setiap `j` dari `0` sampai `i - 1`.
+2. Jika `comp(seq[j], seq[i])` benar, dihitung kandidat panjang `cand = dp[j] + 1`:
+   - Jika `cand > best_len`: ditemukan jalur yang lebih panjang → perbarui `best_len = cand` dan **reset** `preds[i] = [j]`.
+   - Jika `cand == best_len`: ditemukan jalur lain yang sama panjang → **tambahkan** `preds[i].append(j)`.
+3. Setelah loop `j` selesai:
+   - `dp[i] = best_len`.
+   - Jika `preds[i]` tidak kosong, maka `counts[i] = sum(counts[p] for p in preds[i])` (aturan penjumlahan kombinatorial: semua jalur optimal ke tiap pendahulu `p` dapat diperpanjang oleh `seq[i]`). Jika kosong, `counts[i] = 1`.
+4. Panjang maksimum adalah `max_len = max(dp)`, semua titik akhirnya adalah `end_indices = [i for i in range(n) if dp[i] == max_len]`, dan total seluruh solusi optimal adalah `total_opt = sum(counts[i] for i in end_indices)`.
+
+### Fase 2 — Rekonstruksi Jalur Optimal Secara Terurut (baris 294–335)
+Alih-alih melakukan *backtracking* mundur dari belakang (yang menghasilkan urutan terbalik dan harus dibalik-balik), `lmis.py` mengubah graf pendahulu menjadi **DAG (Directed Acyclic Graph) maju hanya untuk simpul yang valid**:
+1. Tandai `can_reach_opt[idx] = True` untuk semua indeks di `end_indices`.
+2. Iterasi mundur `i` dari `n - 1` turun ke `0`: jika `can_reach_opt[i]` bernilai `True`, maka setiap pendahulu `p` di `preds[i]` juga pasti bisa mencapai solusi optimal (`can_reach_opt[p] = True`), sehingga ditambahkan sisi maju `succs[p].append(i)`.
+3. Setiap `succs[p]` diurutkan naik agar urutan solusi yang direkonstruksi konsisten dari indeks kiri ke kanan (identik dengan urutan DFS pada `build_lmis_tree`).
+4. Ambil semua titik awal `start_indices` (simpul dengan `can_reach_opt[i] == True` dan `dp[i] == 1`), lalu jalankan `dfs_reconstruct(idx)` mengikuti sisi maju `succs[idx]` hingga `dp[idx] == max_len`, dengan batas `max_paths = 200` agar tetap cepat walau jumlah kombinasi optimal sangat banyak.
 
 ---
 
-## 4. Tips Cepat Saat Take Video
-1. **Handoff sangat rapi:** Alur **Rivaldi (Anggota ajukan)** → **Rafael (Admin cek, ternyata diblokir/khusus Petugas)** → **Rivaldi (Petugas langsung setujui)** membentuk satu cerita utuh tanpa memotong alur transaksi.
-2. **Tahan kursor 1–2 detik** di bagian panel kiri *auto-expand*, label **`Khusus Petugas`** di layar Admin, dan tombol **`✓ Setujui` / `× Tolak`** di layar Petugas agar poin pemisahan hak akses terlihat sangat jelas.
-3. **Jika salah bicara**, diam 2 detik lalu ulangi kalimat segmen tersebut agar mudah dipotong saat editing.
-4. Simpan hasil rekaman akhir di `05_VIDEO_DEMO/Video_Demo.mp4`.
+## 5. Logika Algoritma 3: Patience Sorting + Binary Search (`solve_binary_search`, baris 347–394)
+
+Algoritma ini menghitung panjang LMIS dan 1 contoh jalur optimal dalam waktu **$O(n \log n)$**.
+
+### Trik Transformasi Mode (baris 364–366)
+Fungsi pencarian biner bawaan Python (`bisect_left` dan `bisect_right`) hanya bekerja pada larik yang **terurut naik**. Agar tetap bisa menangani mode menurun (`strict-dec` dan `non-inc`):
+- Elemen diubah tandanya menjadi `-x` apabila mode bersifat menurun (`transformed = [-x if is_decreasing else x for x in seq]`). Karena $a > b \iff -a < -b$, mencari urutan menurun pada `seq` ekuivalen dengan mencari urutan menaik pada `transformed`.
+- Pemilihan jenis *binary search*:
+  - Mode ketat (`strict-inc` / `strict-dec`) memakai **`bisect.bisect_left`** (nilai sama akan menimpa elemen yang sama, tidak memperpanjang urutan).
+  - Mode tak-ketat (`non-dec` / `non-inc`) memakai **`bisect.bisect_right`** (nilai sama ditempatkan di sebelah kanan sehingga boleh memperpanjang urutan).
+
+### Pemeliharaan Larik `tails` & Pointer `parent` (baris 368–388)
+Digunakan tiga larik:
+- `tails_val[k]`: elemen akhir **terkecil** (dalam bentuk `transformed`) dari seluruh subsekuensi valid sepanjang `k + 1`. Semakin kecil elemen akhirnya, semakin besar peluang diperpanjang oleh elemen berikutnya.
+- `tails_idx[k]`: menyimpan **indeks asli** elemen yang saat ini menempati `tails_val[k]`.
+- `parent[i]`: menyimpan indeks elemen tepat sebelum `i` di dalam subsekuensi optimal yang berakhir di `i` (default `-1`).
+
+Untuk setiap `(i, val)` di `transformed`:
+1. Cari posisi `pos` pada `tails_val` menggunakan `bisect_left` / `bisect_right`.
+2. Jika `pos == len(tails_val)` (lebih besar dari semua ujung yang ada): tambah elemen ke ujung (`append`) → panjang LMIS bertambah 1.
+3. Jika `pos < len(tails_val)`: ganti `tails_val[pos]` dan `tails_idx[pos]` dengan elemen baru yang lebih baik (lebih kecil).
+4. Jika `pos > 0`: catat `parent[i] = tails_idx[pos - 1]` (karena elemen `i` melanjutkan subsekuensi sepanjang `pos` yang ujung terbaiknya saat itu ada di `tails_idx[pos - 1]`).
+5. **Rekonstruksi Jalur (baris 383–388):** Mulai dari `curr = tails_idx[-1]` (ujung subsekuensi terpanjang), ikuti `curr = parent[curr]` sampai `-1`, ambil nilai asli `seq[curr]`, lalu balik urutan list dengan `sample.reverse()`.
+
+---
+
+## 6. Logika Render ASCII Tree (`render_ascii_tree`, baris 397–413)
+
+Fungsi ini mencetak pohon secara rekursif dengan garis vertikal yang rapi melalui dua string bantu:
+- `connector`: memakai `` "`-- " `` jika `child` adalah anak terakhir dari induknya (`is_last = True`), atau `"|-- "` jika masih ada saudara di bawahnya.
+- `extension`: ditambahkan ke `prefix` untuk level di bawahnya—memakai `"    "` (4 spasi) jika `is_last`, atau `"|   "` jika masih ada cabang lain di bawah induk agar garis vertikal tetap tersambung.
+- `mark`: menambahkan `" *"` di belakang label apabila `child.on_optimal_path` bernilai `True`.
+
+---
+
+## 7. Logika Laporan & Antarmuka CLI (`print_full_report`, `interactive_menu`, `main`, baris 424–642)
+
+- **`print_full_report` (baris 424–514):** memanggil `build_lmis_tree`, `solve_dp`, dan `solve_binary_search` pada input yang sama, mencetak ringkasan hasil, properti *Tree*, perbandingan waktu eksekusi (`time.perf_counter()`), ASCII tree (jika `vertex_count <= 250`), dan menulis file JSON jika `export_json_path` diberikan.
+- **`interactive_menu` (baris 517–581):** loop menu terminal (`while True`) yang menyimpan `mode` aktif dan `last_seq` agar pengguna bisa mencoba preset slide, input manual, angka acak, file `.txt`/`.csv`, mengganti mode monotonik, dan mengekspor hasil terakhir ke JSON.
+- **`main` (baris 584–638):** memakai `argparse` untuk menangani flag `--slide`, `--seq`, `--file`, `--mode`, `--no-tree`, dan `--export`. Jika tidak ada flag input yang diberikan, program otomatis masuk ke `interactive_menu()`.
+
+---
+
+## Cara Menjalankan & Menguji `lmis.py`
+
+```powershell
+cd tugas_praktikum_1_lmis
+
+# Jalankan contoh Slide 3 (4, 1, 13, 7, 0, 2, 8, 11, 3)
+python lmis.py --slide
+
+# Jalankan dengan input kustom dan mode non-decreasing (<=)
+python lmis.py --seq "3, 1, 2, 2, 4, 2, 5" --mode non-dec
+
+# Ekspor hasil ke JSON tanpa menampilkan ASCII tree
+python lmis.py --slide --no-tree --export hasil_lmis.json
+
+# Jalankan menu interaktif
+python lmis.py
+
+# Jalankan seluruh unit test verifikasi (test_lmis.py)
+python -m unittest -v test_lmis.py
+```
